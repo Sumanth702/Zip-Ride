@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZipRide — Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --bg: #0a0c10;
+            --card: #111520;
+            --border: rgba(255,255,255,0.07);
+            --accent: #63b3ed;
+            --accent-glow: rgba(99,179,237,0.15);
+            --accent2: #f6e05e;
+            --green: #68d391;
+            --text: #e2e8f0;
+            --text-muted: #718096;
+            --font-display: 'Syne', sans-serif;
+            --font-body: 'DM Sans', sans-serif;
+            --radius: 16px;
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: var(--font-body);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            position: relative;
+            overflow-x: hidden;
+            overflow-y: auto;
+            padding: 40px 0;
+        }
+
+        /* Background grid effect */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(99,179,237,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(99,179,237,0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none;
+        }
+
+        /* Glow orbs */
+        .orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.18;
+            pointer-events: none;
+            animation: float 8s ease-in-out infinite;
+        }
+        .orb1 { width: 400px; height: 400px; background: var(--accent); top: -100px; right: -100px; animation-delay: 0s; pointer-events: none; }
+        .orb2 { width: 300px; height: 300px; background: var(--accent2); bottom: -80px; left: -80px; animation-delay: 3s; }
+        @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-20px)} }
+
+        .login-wrapper {
+            width: 100%;
+            max-width: 440px;
+            padding: 24px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 36px;
+        }
+        .brand-icon {
+            width: 60px; height: 60px;
+            background: linear-gradient(135deg, var(--accent), var(--accent2));
+            border-radius: 16px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 28px;
+            margin: 0 auto 16px;
+            box-shadow: 0 0 40px rgba(99,179,237,0.3);
+        }
+        .brand-name {
+            font-family: var(--font-display);
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .brand-sub {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+            letter-spacing: 0.5px;
+        }
+
+        /* Tab switcher */
+        .tab-bar {
+            display: flex;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 4px;
+            margin-bottom: 28px;
+        }
+        .tab-btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: var(--font-display);
+            font-size: 13px;
+            font-weight: 600;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex; align-items: center; justify-content: center; gap: 7px;
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, rgba(99,179,237,0.2), rgba(246,224,94,0.1));
+            color: var(--accent);
+            border: 1px solid rgba(99,179,237,0.25);
+        }
+
+        /* Card */
+        .login-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 32px;
+        }
+
+        .card-title {
+            font-family: var(--font-display);
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        .card-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 28px; }
+
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 500; color: var(--text-muted); margin-bottom: 7px; letter-spacing: 0.3px; text-transform: uppercase; }
+        .form-group input, .form-group select {
+            width: 100%;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            color: var(--text);
+            font-family: var(--font-body);
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+        }
+        .form-group input:focus, .form-group select:focus {
+            border-color: rgba(99,179,237,0.4);
+            background: rgba(99,179,237,0.05);
+            box-shadow: 0 0 0 3px rgba(99,179,237,0.08);
+        }
+        .form-group input::placeholder { color: var(--text-muted); }
+
+        .input-icon-wrap { position: relative; }
+        .input-icon-wrap input { padding-left: 42px; }
+        .input-icon-wrap i {
+            position: absolute;
+            left: 14px; top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .btn-main {
+            width: 100%;
+            padding: 13px;
+            background: linear-gradient(135deg, var(--accent) 0%, #4299e1 100%);
+            border: none;
+            border-radius: 10px;
+            color: #0a0c10;
+            font-family: var(--font-display);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            margin-top: 8px;
+            letter-spacing: 0.3px;
+        }
+        .btn-main:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(99,179,237,0.35);
+        }
+        .btn-main:active { transform: translateY(0); }
+
+        .btn-outline {
+            width: 100%;
+            padding: 13px;
+            background: transparent;
+            border: 1px solid rgba(104,211,145,0.3);
+            border-radius: 10px;
+            color: var(--green);
+            font-family: var(--font-display);
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            margin-top: 8px;
+            letter-spacing: 0.3px;
+        }
+        .btn-outline:hover {
+            background: rgba(104,211,145,0.08);
+            box-shadow: 0 4px 16px rgba(104,211,145,0.15);
+        }
+
+        .divider {
+            display: flex; align-items: center; gap: 12px;
+            margin: 18px 0;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+        .divider::before, .divider::after {
+            content: ''; flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        .switch-link {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .switch-link a {
+            color: var(--accent);
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .switch-link a:hover { text-decoration: underline; }
+
+        .toast {
+            position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(20px);
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 10px; padding: 12px 20px;
+            font-size: 14px; font-weight: 500;
+            opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 999;
+            white-space: nowrap;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+        .toast.error { border-color: rgba(252,129,129,0.4); color: #fc8181; }
+        .toast.success { border-color: rgba(104,211,145,0.4); color: var(--green); }
+
+        .panel { display: none; }
+        .panel.active { display: block; }
+
+        .admin-hint {
+            background: rgba(246,224,94,0.07);
+            border: 1px solid rgba(246,224,94,0.15);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 12px;
+            color: #f6e05e;
+            margin-bottom: 20px;
+            display: flex; align-items: flex-start; gap: 8px;
+        }
+        .admin-hint i { margin-top: 1px; flex-shrink: 0; }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    </style>
+</head>
+<body>
+    <div class="orb orb1"></div>
+    <div class="orb orb2"></div>
+
+    <div class="login-wrapper">
+        <div class="brand">
+            <div class="brand-icon">⚡</div>
+            <div class="brand-name">ZipRide</div>
+            <div class="brand-sub">Campus EV Scooty Rental</div>
+        </div>
+
+        <!-- Tab Switch -->
+        <div class="tab-bar">
+            <button class="tab-btn active" id="tabStudent" onclick="switchTab('student')">
+                <i class="fas fa-graduation-cap"></i> Student
+            </button>
+            <button class="tab-btn" id="tabAdmin" onclick="switchTab('admin')">
+                <i class="fas fa-shield-halved"></i> Admin
+            </button>
+        </div>
+
+        <!-- STUDENT PANEL -->
+        <div class="panel active" id="panelStudent">
+            <!-- Login Form -->
+            <div id="studentLoginForm">
+                <div class="login-card">
+                    <div class="card-title">Student Login</div>
+                    <div class="card-sub">Use your Student ID & registered mobile to login</div>
+
+                    <div class="form-group">
+                        <label>Student ID / Roll No.</label>
+                        <div class="input-icon-wrap">
+                            <i class="fas fa-id-card"></i>
+                            <input type="text" id="sLoginId" placeholder="e.g. CS21B042" autocomplete="username">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile Number</label>
+                        <div class="input-icon-wrap">
+                            <i class="fas fa-mobile-alt"></i>
+                            <input type="tel" id="sLoginMobile" placeholder="10-digit mobile" maxlength="10">
+                        </div>
+                    </div>
+                    <button class="btn-main" onclick="studentLogin()">
+                        <i class="fas fa-arrow-right-to-bracket"></i> Login
+                    </button>
+
+                    <div class="divider">or</div>
+
+                    <button class="btn-outline" onclick="showStudentRegister()">
+                        <i class="fas fa-user-plus"></i> Create New Account
+                    </button>
+                </div>
+            </div>
+
+            <!-- Register Form -->
+            <div id="studentRegisterForm" style="display:none">
+                <div class="login-card">
+                    <div class="card-title">Create Account</div>
+                    <div class="card-sub">Register to book EV rides on campus</div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>First Name</label>
+                            <div class="input-icon-wrap">
+                                <i class="fas fa-user"></i>
+                                <input type="text" id="sRegFirst" placeholder="First name">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Last Name</label>
+                            <input type="text" id="sRegLast" placeholder="Last name">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Student ID / Roll No.</label>
+                        <div class="input-icon-wrap">
+                            <i class="fas fa-id-card"></i>
+                            <input type="text" id="sRegId" placeholder="e.g. CS21B042">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Department</label>
+                        <select id="sRegDept">
+                            <option value="">-- Select Department --</option>
+                            <option>Computer Science</option>
+                            <option>Electronics</option>
+                            <option>Mechanical</option>
+                            <option>Civil</option>
+                            <option>Electrical</option>
+                            <option>Information Technology</option>
+                            <option>MBA</option>
+                            <option>Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile Number</label>
+                        <div class="input-icon-wrap">
+                            <i class="fas fa-mobile-alt"></i>
+                            <input type="tel" id="sRegMobile" placeholder="10-digit mobile" maxlength="10">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Email (optional)</label>
+                        <div class="input-icon-wrap">
+                            <i class="fas fa-envelope"></i>
+                            <input type="email" id="sRegEmail" placeholder="college@email.com">
+                        </div>
+                    </div>
+                    <button class="btn-main" onclick="studentRegister()">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </button>
+                    <div class="switch-link" style="margin-top:14px">
+                        Already have an account? <a onclick="showStudentLogin()">Login here</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADMIN PANEL -->
+        <div class="panel" id="panelAdmin">
+            <div class="login-card">
+                <div class="card-title">Admin Login</div>
+                <div class="card-sub">Fleet manager access — restricted</div>
+
+                <div class="admin-hint">
+                    <i class="fas fa-info-circle"></i>
+                    <span>Default credentials: <strong>admin</strong> / <strong>zipride@123</strong></span>
+                </div>
+
+                <div class="form-group">
+                    <label>Username</label>
+                    <div class="input-icon-wrap">
+                        <i class="fas fa-user-shield"></i>
+                        <input type="text" id="aUsername" placeholder="admin" value="admin">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <div class="input-icon-wrap">
+                        <i class="fas fa-lock"></i>
+                        <input type="password" id="aPassword" placeholder="••••••••" value="zipride@123" onkeydown="if(event.key==='Enter')adminLogin()">
+                    </div>
+                </div>
+                <button class="btn-main" onclick="adminLogin()">
+                    <i class="fas fa-shield-halved"></i> Admin Login
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        function switchTab(tab) {
+            document.getElementById('tabStudent').classList.toggle('active', tab === 'student');
+            document.getElementById('tabAdmin').classList.toggle('active', tab === 'admin');
+            document.getElementById('panelStudent').classList.toggle('active', tab === 'student');
+            document.getElementById('panelAdmin').classList.toggle('active', tab === 'admin');
+        }
+
+        function showStudentRegister() {
+            document.getElementById('studentLoginForm').style.display = 'none';
+            document.getElementById('studentRegisterForm').style.display = 'block';
+        }
+
+        function showStudentLogin() {
+            document.getElementById('studentLoginForm').style.display = 'block';
+            document.getElementById('studentRegisterForm').style.display = 'none';
+        }
+
+        function showToast(msg, type = 'info') {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = `toast ${type} show`;
+            clearTimeout(window._tt);
+            window._tt = setTimeout(() => t.className = 'toast', 3500);
+        }
+
+        function adminLogin() {
+            const user = document.getElementById('aUsername').value.trim();
+            const pass = document.getElementById('aPassword').value.trim();
+            if (user === 'admin' && pass === 'zipride@123') {
+                sessionStorage.setItem('zipride_role', 'admin');
+                sessionStorage.setItem('zipride_user', JSON.stringify({ name: 'Admin', role: 'admin' }));
+                window.location.href = 'index.html';
+            } else {
+                showToast('Invalid credentials', 'error');
+            }
+        }
+
+        function studentLogin() {
+            const sid = document.getElementById('sLoginId').value.trim().toUpperCase();
+            const mob = document.getElementById('sLoginMobile').value.trim();
+            if (!sid || !mob) { showToast('Please fill all fields', 'error'); return; }
+            if (mob.length !== 10 || !/^\d+$/.test(mob)) { showToast('Enter valid 10-digit mobile', 'error'); return; }
+
+            // Load state and find student
+            let state = {};
+            try { state = JSON.parse(localStorage.getItem('zipride_state') || '{}'); } catch(e) {}
+            const students = state.students || {};
+            const found = students[sid];
+
+            if (found && found.mobile === mob) {
+                sessionStorage.setItem('zipride_role', 'student');
+                sessionStorage.setItem('zipride_user', JSON.stringify(found));
+                window.location.href = 'student.html';
+            } else if (found && found.mobile !== mob) {
+                showToast('Incorrect mobile number for this Student ID.', 'error');
+            } else {
+                showToast('Student ID not found. Please register first.', 'error');
+            }
+        }
+
+        function studentRegister() {
+            const first = document.getElementById('sRegFirst').value.trim();
+            const last = document.getElementById('sRegLast').value.trim();
+            const sid = document.getElementById('sRegId').value.trim().toUpperCase();
+            const dept = document.getElementById('sRegDept').value;
+            const mob = document.getElementById('sRegMobile').value.trim();
+            const email = document.getElementById('sRegEmail').value.trim();
+
+            if (!first) { showToast('Please enter your first name', 'error'); return; }
+            if (!sid) { showToast('Please enter your Student ID', 'error'); return; }
+            if (!dept) { showToast('Please select your department', 'error'); return; }
+            if (!mob) { showToast('Please enter your mobile number', 'error'); return; }
+            if (mob.length !== 10 || !/^\d+$/.test(mob)) { showToast('Enter valid 10-digit mobile', 'error'); return; }
+
+            const name = `${first} ${last}`.trim();
+
+            // Load existing state
+            let state = {};
+            try { state = JSON.parse(localStorage.getItem('zipride_state') || '{}'); } catch(e) {}
+            if (!state.students) state.students = {};
+            if (!state.scooties) state.scooties = [];
+            if (!state.bookings) state.bookings = [];
+            if (!state.activeRides) state.activeRides = [];
+            if (!state.completedRides) state.completedRides = [];
+            if (!state.activity) state.activity = [];
+            if (!state.costPerKm) state.costPerKm = 5;
+
+            if (state.students[sid]) { 
+                showToast('Student ID already registered. Please login instead.', 'error'); 
+                setTimeout(() => {
+                    document.getElementById('studentRegisterForm').style.display = 'none';
+                    document.getElementById('studentLoginForm').style.display = 'block';
+                    document.getElementById('sLoginId').value = sid;
+                }, 1500);
+                return; 
+            }
+
+            state.students[sid] = {
+                studentId: sid, name, mobile: mob,
+                email, department: dept,
+                totalRides: 0, totalSpent: 0, lastRide: null,
+                createdAt: new Date().toISOString()
+            };
+
+            localStorage.setItem('zipride_state', JSON.stringify(state));
+
+            sessionStorage.setItem('zipride_role', 'student');
+            sessionStorage.setItem('zipride_user', JSON.stringify(state.students[sid]));
+            showToast(`Welcome, ${first}! Account created ✓`, 'success');
+            setTimeout(() => window.location.href = 'student.html', 1000);
+        }
+
+        // Check if already logged in
+        const role = sessionStorage.getItem('zipride_role');
+        if (role === 'admin') window.location.href = 'index.html';
+        else if (role === 'student') window.location.href = 'student.html';
+    </script>
+</body>
+</html>

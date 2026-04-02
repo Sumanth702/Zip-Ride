@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZipRide — College EV Scooty Rental</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <script>
+        // Auth guard — redirect if not admin
+        (function() {
+            const role = sessionStorage.getItem('zipride_role');
+            if (!role) window.location.href = 'login.html';
+            else if (role === 'student') window.location.href = 'student.html';
+        })();
+    </script>
+</head>
+<body>
+
+<!-- SIDEBAR NAV -->
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+        <div class="logo-icon">⚡</div>
+        <div>
+            <div class="logo-text">ZipRide</div>
+            <div class="logo-sub">Campus EV Rentals</div>
+        </div>
+    </div>
+    <nav class="sidebar-nav">
+        <a href="#" class="nav-item active" data-page="dashboard" onclick="showPage('dashboard')">
+            <i class="fas fa-gauge-high"></i><span>Dashboard</span>
+        </a>
+        <a href="#" class="nav-item" data-page="fleet" onclick="showPage('fleet')">
+            <i class="fas fa-motorcycle"></i><span>Fleet Manager</span>
+        </a>
+        <a href="#" class="nav-item" data-page="booking" onclick="showPage('booking')">
+            <i class="fas fa-calendar-check"></i><span>Book a Ride</span>
+        </a>
+        <a href="#" class="nav-item" data-page="rides" onclick="showPage('rides')">
+            <i class="fas fa-route"></i><span>Active Rides</span>
+        </a>
+        <a href="#" class="nav-item" data-page="billing" onclick="showPage('billing')">
+            <i class="fas fa-receipt"></i><span>Billing</span>
+        </a>
+        <a href="#" class="nav-item" data-page="students" onclick="showPage('students')">
+            <i class="fas fa-users"></i><span>Students</span>
+        </a>
+        <a href="#" class="nav-item" data-page="reports" onclick="showPage('reports')">
+            <i class="fas fa-chart-bar"></i><span>Reports</span>
+        </a>
+    </nav>
+    <div class="sidebar-footer">
+        <div class="admin-badge">
+            <div class="admin-avatar">A</div>
+            <div>
+                <div class="admin-name">Admin</div>
+                <div class="admin-role">Fleet Manager</div>
+            </div>
+        </div>
+        <div style="margin-top:12px">
+            <button onclick="adminLogout()" style="width:100%;padding:9px;background:rgba(252,129,129,0.08);border:1px solid rgba(252,129,129,0.2);border-radius:8px;color:#fc8181;font-family:var(--font-body);font-size:12px;cursor:pointer;display:flex;align-items:center;gap:7px;justify-content:center;">
+                <i class="fas fa-right-from-bracket"></i> Logout
+            </button>
+        </div>
+    </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main-content">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+        <div class="topbar-left">
+            <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+            <div class="page-breadcrumb" id="breadcrumb">Dashboard</div>
+        </div>
+        <div class="topbar-right">
+            <div class="top-stat"><i class="fas fa-bolt"></i> <span id="topAvailable">0</span> Available</div>
+            <div class="top-stat riding"><i class="fas fa-road"></i> <span id="topRiding">0</span> Riding</div>
+            <div class="notification-bell"><i class="fas fa-bell"></i><span class="notif-dot"></span></div>
+        </div>
+    </header>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+    <!-- ===================== DASHBOARD PAGE ===================== -->
+    <section class="page active" id="page-dashboard">
+        <div class="page-header">
+            <h1 class="page-title">Dashboard <span class="title-accent">Overview</span></h1>
+            <p class="page-subtitle">Real-time fleet status for your campus</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="stats-grid">
+            <div class="stat-card primary">
+                <div class="stat-icon"><i class="fas fa-motorcycle"></i></div>
+                <div class="stat-value" id="statTotal">0</div>
+                <div class="stat-label">Total Scooties</div>
+                <div class="stat-trend up"><i class="fas fa-arrow-up"></i> Fleet Size</div>
+            </div>
+            <div class="stat-card success">
+                <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                <div class="stat-value" id="statAvailable">0</div>
+                <div class="stat-label">Available Now</div>
+                <div class="stat-trend up"><i class="fas fa-circle"></i> Ready to rent</div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-icon"><i class="fas fa-road"></i></div>
+                <div class="stat-value" id="statRented">0</div>
+                <div class="stat-label">On Rent</div>
+                <div class="stat-trend"><i class="fas fa-circle"></i> Currently active</div>
+            </div>
+            <div class="stat-card danger">
+                <div class="stat-icon"><i class="fas fa-tools"></i></div>
+                <div class="stat-value" id="statMaintenance">0</div>
+                <div class="stat-label">Maintenance</div>
+                <div class="stat-trend"><i class="fas fa-wrench"></i> Under service</div>
+            </div>
+        </div>
+
+        <!-- Revenue + Fleet Visual -->
+        <div class="dash-grid">
+            <div class="dash-card wide">
+                <div class="card-header">
+                    <h3>Fleet Status Visual</h3>
+                    <span class="card-badge">Live</span>
+                </div>
+                <div class="fleet-visual" id="fleetVisual"></div>
+                <div class="fleet-legend">
+                    <span class="leg available"><span></span>Available</span>
+                    <span class="leg rented"><span></span>On Rent</span>
+                    <span class="leg maintenance"><span></span>Maintenance</span>
+                </div>
+            </div>
+            <div class="dash-card">
+                <div class="card-header">
+                    <h3>Today's Revenue</h3>
+                </div>
+                <div class="revenue-display">
+                    <div class="rev-amount">₹<span id="todayRevenue">0</span></div>
+                    <div class="rev-label">Collected Today</div>
+                </div>
+                <div class="rev-stats">
+                    <div class="rev-row"><span>Rides Completed</span><strong id="ridesCompleted">0</strong></div>
+                    <div class="rev-row"><span>Avg. Cost/Ride</span><strong id="avgCost">₹0</strong></div>
+                    <div class="rev-row"><span>Total KM Today</span><strong id="totalKm">0 km</strong></div>
+                    <div class="rev-row"><span>Rate per KM</span><strong id="displayRate">₹0/km</strong></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="dash-card full">
+            <div class="card-header">
+                <h3>Recent Activity</h3>
+                <button class="btn-text" onclick="showPage('rides')">View All →</button>
+            </div>
+            <div class="activity-list" id="recentActivity">
+                <div class="empty-state"><i class="fas fa-clock"></i><p>No recent activity</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== FLEET MANAGER PAGE ===================== -->
+    <section class="page" id="page-fleet">
+        <div class="page-header">
+            <h1 class="page-title">Fleet <span class="title-accent">Manager</span></h1>
+            <p class="page-subtitle">Manage your entire scooty inventory</p>
+        </div>
+
+        <!-- Rate Config -->
+        <div class="config-bar">
+            <div class="config-item">
+                <label>Cost per KM (₹)</label>
+                <div class="config-input-wrap">
+                    <input type="number" id="costPerKm" value="5" min="1" step="0.5" class="config-input">
+                    <button class="btn-sm" onclick="updateRate()">Set Rate</button>
+                </div>
+            </div>
+            <div class="config-item">
+                <label>Total Fleet Count</label>
+                <div class="config-input-wrap">
+                    <input type="number" id="fleetCount" placeholder="e.g. 20" min="1" class="config-input">
+                    <button class="btn-sm" onclick="setFleetCount()">Set Fleet</button>
+                </div>
+            </div>
+            <div class="config-stat">
+                <span>Current Rate:</span>
+                <strong id="currentRateDisplay">₹5/km</strong>
+            </div>
+        </div>
+
+        <!-- Add Scooty Form -->
+        <div class="dash-card">
+            <div class="card-header">
+                <h3>Add New Scooty</h3>
+            </div>
+            <form class="scooty-form" onsubmit="addScooty(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label>Scooty ID / Number</label>
+                        <input type="text" id="scootyId" placeholder="e.g. ZR-001" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Model Name</label>
+                        <input type="text" id="scootyModel" placeholder="e.g. Ola S1 Pro" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Battery Capacity (km)</label>
+                        <input type="number" id="scootyBattery" placeholder="e.g. 120" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Status</label>
+                        <select id="scootyStatus">
+                            <option value="available">Available</option>
+                            <option value="maintenance">Maintenance</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Color</label>
+                        <input type="text" id="scootyColor" placeholder="e.g. Midnight Black">
+                    </div>
+                    <div class="form-group">
+                        <label>Odometer (km)</label>
+                        <input type="number" id="scootyOdo" placeholder="e.g. 0" value="0">
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary"><i class="fas fa-plus"></i> Add to Fleet</button>
+            </form>
+        </div>
+
+        <!-- Fleet Table -->
+        <div class="dash-card full">
+            <div class="card-header">
+                <h3>All Scooties</h3>
+                <input type="text" class="search-box" placeholder="Search fleet..." oninput="filterFleet(this.value)">
+            </div>
+            <div class="table-wrap">
+                <table class="data-table" id="fleetTable">
+                    <thead>
+                        <tr>
+                            <th>Scooty ID</th>
+                            <th>Model</th>
+                            <th>Battery</th>
+                            <th>Color</th>
+                            <th>Odometer</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="fleetTableBody">
+                        <tr><td colspan="7" class="empty-row"><i class="fas fa-motorcycle"></i> No scooties added yet</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== BOOKING PAGE ===================== -->
+    <section class="page" id="page-booking">
+        <div class="page-header">
+            <h1 class="page-title">Book a <span class="title-accent">Ride</span></h1>
+            <p class="page-subtitle">Pre-book a scooty for your campus journey</p>
+        </div>
+
+        <div class="booking-layout">
+            <!-- Booking Form -->
+            <div class="dash-card booking-form-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-calendar-plus"></i> New Booking</h3>
+                </div>
+                <form onsubmit="createBooking(event)">
+                    <div class="form-group">
+                        <label>Student Name</label>
+                        <input type="text" id="bookStudentName" placeholder="Full name" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Student ID / Roll No.</label>
+                        <input type="text" id="bookStudentId" placeholder="e.g. CS21B042" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Mobile Number</label>
+                        <input type="tel" id="bookMobile" placeholder="10-digit number" maxlength="10" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Select Scooty</label>
+                        <select id="bookScootySelect" required>
+                            <option value="">-- Choose Available Scooty --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Booking Date</label>
+                        <input type="date" id="bookDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Start Time</label>
+                        <input type="time" id="bookStartTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Estimated Duration (hours)</label>
+                        <input type="number" id="bookDuration" placeholder="e.g. 2" min="0.5" step="0.5">
+                    </div>
+                    <div class="form-group">
+                        <label>Starting Odometer (km)</label>
+                        <input type="number" id="bookStartOdo" placeholder="Current reading" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Purpose / Destination</label>
+                        <input type="text" id="bookPurpose" placeholder="e.g. City market, Hospital">
+                    </div>
+                    <button type="submit" class="btn-primary full-width">
+                        <i class="fas fa-rocket"></i> Confirm Booking
+                    </button>
+                </form>
+            </div>
+
+            <!-- Pre-bookings list -->
+            <div class="dash-card booking-list-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-list-check"></i> Pre-Bookings</h3>
+                    <span class="card-badge" id="prebookCount">0</span>
+                </div>
+                <div id="prebookingsList">
+                    <div class="empty-state"><i class="fas fa-calendar-xmark"></i><p>No pre-bookings yet</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== ACTIVE RIDES PAGE ===================== -->
+    <section class="page" id="page-rides">
+        <div class="page-header">
+            <h1 class="page-title">Active <span class="title-accent">Rides</span></h1>
+            <p class="page-subtitle">Monitor all ongoing rides in real-time</p>
+        </div>
+
+        <div class="rides-grid" id="activeRidesGrid">
+            <div class="empty-state large"><i class="fas fa-road"></i><p>No active rides right now</p></div>
+        </div>
+    </section>
+
+    <!-- ===================== BILLING PAGE ===================== -->
+    <section class="page" id="page-billing">
+        <div class="page-header">
+            <h1 class="page-title">Billing &amp; <span class="title-accent">Payments</span></h1>
+            <p class="page-subtitle">Calculate and finalize ride costs</p>
+        </div>
+
+        <div class="billing-layout">
+            <!-- Complete Ride + Calculate -->
+            <div class="dash-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-calculator"></i> Complete a Ride</h3>
+                </div>
+                <div class="form-group">
+                    <label>Select Active Ride</label>
+                    <select id="billingRideSelect">
+                        <option value="">-- Select Ride --</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Ending Odometer Reading (km)</label>
+                    <input type="number" id="endOdo" placeholder="e.g. 235">
+                </div>
+                <button class="btn-primary" onclick="calculateBill()">
+                    <i class="fas fa-calculator"></i> Calculate Bill
+                </button>
+
+                <!-- Bill Preview -->
+                <div class="bill-preview" id="billPreview" style="display:none">
+                    <div class="bill-header">
+                        <div class="bill-logo">⚡ ZipRide</div>
+                        <div class="bill-title">RIDE INVOICE</div>
+                    </div>
+                    <div class="bill-body">
+                        <div class="bill-row"><span>Student</span><strong id="billStudent">—</strong></div>
+                        <div class="bill-row"><span>Scooty</span><strong id="billScooty">—</strong></div>
+                        <div class="bill-row"><span>Start Odo</span><strong id="billStartOdo">—</strong></div>
+                        <div class="bill-row"><span>End Odo</span><strong id="billEndOdo">—</strong></div>
+                        <div class="bill-row highlight"><span>Distance</span><strong id="billKm">— km</strong></div>
+                        <div class="bill-row"><span>Rate</span><strong id="billRate">₹—/km</strong></div>
+                        <div class="bill-divider"></div>
+                        <div class="bill-row total"><span>TOTAL AMOUNT</span><strong id="billTotal">₹—</strong></div>
+                    </div>
+                    <div class="bill-actions">
+                        <button class="btn-success" onclick="finalizeRide()"><i class="fas fa-check"></i> Confirm &amp; Close Ride</button>
+                        <button class="btn-outline" onclick="printBill()"><i class="fas fa-print"></i> Print</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment History -->
+            <div class="dash-card">
+                <div class="card-header">
+                    <h3><i class="fas fa-history"></i> Payment History</h3>
+                </div>
+                <div id="paymentHistory">
+                    <div class="empty-state"><i class="fas fa-receipt"></i><p>No completed rides yet</p></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== STUDENTS PAGE ===================== -->
+    <section class="page" id="page-students">
+        <div class="page-header">
+            <h1 class="page-title">Student <span class="title-accent">Records</span></h1>
+            <p class="page-subtitle">View and manage all registered students</p>
+        </div>
+
+        <div class="dash-card full">
+            <div class="card-header">
+                <h3>All Students</h3>
+                <input type="text" class="search-box" placeholder="Search by name or ID..." oninput="filterStudents(this.value)">
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Student ID</th>
+                            <th>Name</th>
+                            <th>Mobile</th>
+                            <th>Total Rides</th>
+                            <th>Total Spent</th>
+                            <th>Last Ride</th>
+                        </tr>
+                    </thead>
+                    <tbody id="studentsTableBody">
+                        <tr><td colspan="6" class="empty-row"><i class="fas fa-users"></i> No students yet</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================== REPORTS PAGE ===================== -->
+    <section class="page" id="page-reports">
+        <div class="page-header">
+            <h1 class="page-title">Analytics &amp; <span class="title-accent">Reports</span></h1>
+            <p class="page-subtitle">Insights into your fleet performance</p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card primary">
+                <div class="stat-icon"><i class="fas fa-indian-rupee-sign"></i></div>
+                <div class="stat-value" id="repTotalRevenue">₹0</div>
+                <div class="stat-label">Total Revenue</div>
+            </div>
+            <div class="stat-card success">
+                <div class="stat-icon"><i class="fas fa-route"></i></div>
+                <div class="stat-value" id="repTotalKm">0</div>
+                <div class="stat-label">Total KM Covered</div>
+            </div>
+            <div class="stat-card warning">
+                <div class="stat-icon"><i class="fas fa-ticket"></i></div>
+                <div class="stat-value" id="repTotalRides">0</div>
+                <div class="stat-label">Total Rides</div>
+            </div>
+            <div class="stat-card danger">
+                <div class="stat-icon"><i class="fas fa-star"></i></div>
+                <div class="stat-value" id="repTopScooty">—</div>
+                <div class="stat-label">Top Scooty</div>
+            </div>
+        </div>
+
+        <div class="dash-card full">
+            <div class="card-header">
+                <h3>Completed Rides Summary</h3>
+                <button class="btn-sm" onclick="exportCSV()"><i class="fas fa-download"></i> Export CSV</button>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Student</th>
+                            <th>Scooty</th>
+                            <th>KM</th>
+                            <th>Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reportsTableBody">
+                        <tr><td colspan="5" class="empty-row"><i class="fas fa-chart-bar"></i> No data yet</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<!-- MODAL: Edit Scooty Status -->
+<div class="modal-overlay" id="statusModal" onclick="closeModal('statusModal')">
+    <div class="modal" onclick="event.stopPropagation()">
+        <div class="modal-header">
+            <h3>Update Scooty Status</h3>
+            <button onclick="closeModal('statusModal')"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <input type="hidden" id="editScootyId">
+            <div class="form-group">
+                <label>Change Status</label>
+                <select id="editScootyStatus">
+                    <option value="available">Available</option>
+                    <option value="maintenance">Maintenance</option>
+                </select>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-primary" onclick="saveScootyStatus()">Save Changes</button>
+            <button class="btn-outline" onclick="closeModal('statusModal')">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
